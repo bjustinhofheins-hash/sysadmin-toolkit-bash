@@ -1,0 +1,84 @@
+# sysadmin-toolkit-bash
+
+A collection of practical Bash scripts for day-to-day Linux system
+administration tasks — user provisioning, monitoring, backups, and
+maintenance. Built as a hands-on portfolio project while working toward
+a systems administration role, with an emphasis on scripts that are
+safe, auditable, and actually usable in a real environment (not just
+one-off snippets).
+
+## Why this exists
+
+Most "automation script" repos are a pile of one-liners with no error
+handling. These scripts are written the way I'd want them to behave on
+a production box: input validation, meaningful exit codes, logging for
+an audit trail, and comments that explain *why*, not just *what*.
+
+## Repo structure
+
+```
+sysadmin-toolkit-bash/
+├── scripts/
+│   ├── user-management/
+│   │   └── create_user.sh        # Provision a new local user with validation + logging
+│   ├── monitoring/
+│   │   └── disk_usage_alert.sh   # Check disk usage against a threshold, alert via webhook
+│   ├── backup/                   # (planned) backup rotation scripts
+│   └── maintenance/               # (planned) log cleanup, update checks
+├── tests/                        # Script tests (in progress)
+└── docs/                         # Usage notes and examples
+```
+
+## Scripts
+
+| Script | Purpose | Key features |
+|---|---|---|
+| `scripts/user-management/create_user.sh` | Create a local Linux user | Username validation, duplicate-user detection, random temp password with forced reset on first login, optional `--admin` sudo group add, action logging |
+| `scripts/monitoring/disk_usage_alert.sh` | Check disk usage across mounted filesystems | Configurable `--threshold`, excludes pseudo filesystems (tmpfs/overlay/etc.), optional Slack/Discord-style `--webhook` alert, non-zero exit code on breach (cron/monitoring friendly) |
+
+Each script supports `-h`/usage output and has a comment header explaining
+its purpose, usage, and notable design decisions.
+
+## Testing
+
+Scripts are developed and tested inside a disposable Docker container to
+avoid running untested code against a real system:
+
+```bash
+cd sysadmin-toolkit-bash
+docker run -v $(pwd):/scripts -it ubuntu bash
+
+# inside the container
+apt-get update && apt-get install -y sudo passwd curl
+cd /scripts/scripts/monitoring
+./disk_usage_alert.sh --threshold 50
+```
+
+## Usage examples
+
+**Create an admin user:**
+```bash
+sudo ./create_user.sh jdoe --admin
+```
+
+**Check disk usage with a custom threshold and Slack alert:**
+```bash
+./disk_usage_alert.sh --threshold 85 --webhook https://hooks.slack.com/services/XXX
+```
+
+## Roadmap
+
+- [ ] `bulk_deactivate_users.sh` — disable accounts inactive for N days
+- [ ] `service_health_check.sh` — check status of critical systemd services
+- [ ] `rotate_backups.sh` — backup rotation with retention policy
+- [ ] `clean_old_logs.sh` — log cleanup with configurable age threshold
+- [ ] Bats test suite for all scripts
+- [ ] GitHub Actions CI to lint scripts with `shellcheck` on every push
+
+## About
+
+Written by Justin Hofheins, an IT professional with ~6 years of
+experience across helpdesk through T3 sysadmin work, currently
+building out automation and infrastructure-as-code skills toward
+cloud engineering / SRE roles. A companion repo covering Active
+Directory / PowerShell scripts is in progress.
