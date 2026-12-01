@@ -21,13 +21,13 @@ sysadmin-toolkit-bash/
 ├── scripts/
 │   ├── user-management/
 │   │   └── create_user.sh        # Provision a new local user with validation + logging
-│   ├── monitoring/
-│   │   └── disk_usage_alert.sh   # Check disk usage against a threshold, alert via webhook
-│   ├── backup/                   # (planned) backup rotation scripts
-│   └── maintenance/               # (planned) log cleanup, update checks
-├── tests/                        # Script tests (in progress)
-└── docs/                         # Usage notes and examples
+│   └── monitoring/
+│       └── disk_usage_alert.sh   # Check disk usage against a threshold, alert via webhook
+└── .githooks/
+    └── pre-commit                # gitleaks secret scan
 ```
+
+Backup, maintenance, and test folders are added as the scripts on the [roadmap](#roadmap) are built.
 
 ## Scripts
 
@@ -110,5 +110,8 @@ gitleaks git . --redact
 Written by Justin Hofheins, an IT professional with ~6 years of
 experience across helpdesk through T3 sysadmin work, currently
 building out automation and infrastructure-as-code skills toward
-cloud engineering / SRE roles. A companion repo covering Active
-Directory / PowerShell scripts is in progress.
+systems administration and infrastructure roles. Companion repos:
+[ad-powershell-toolkit](https://github.com/bjustinhofheins-hash/ad-powershell-toolkit)
+(Active Directory lab rebuilt entirely from PowerShell) and
+[homelab-tf](https://github.com/bjustinhofheins-hash/homelab-tf)
+(Terraform-managed self-hosted services and Proxmox VMs).
